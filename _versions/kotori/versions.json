@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "latest": "1.3.1",
-  "working": "1.3.1",
+  "working": "1.3.2",
   "versions": [
     {
       "version": "1.0.0",
@@ -157,6 +157,14 @@
           "也修正了一些小問題。"
         ]
       }
+    },
+    {
+      "version": "1.3.2",
+      "display_name": "1.3.2 (Preview)",
+      "status": "preview",
+      "source": "v1.3.2",
+      "source_commit": "b366750",
+      "provenance": "Created from the 1.3.1 website for App 1.3.2 so the versioned support pages exist before TestFlight (T-855). Layout, copy, screenshots and guide videos are reused from 1.3.1 with their original capture provenance; 1.3.1 carried no NEW badges. Release notes wait for the approved 1.3.2 What's New. Introductions and guides for the 1.3.2 features follow after the user's feature acceptance (T-856). Publishing this version does not change the default website version."
     }
   ]
 }
