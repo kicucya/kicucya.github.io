@@ -156,6 +156,85 @@
       ],
       "decisions": "UI control names match the actual App. New marketing and instructions are original writing based on these adjacent native-product usages; Kotori behavior is verified against source and real recordings, not inferred from Apple. Japanese recording uses 記録.",
       "x_search": "grok-x-search is not available in this session skill/tool inventory; no X search claimed."
+    },
+    {
+      "date": "2026-12-11",
+      "ticket": "T-856",
+      "scope": "1.3.2 report calendar: NEW feature card, guide 34 captions and scope note, FAQ faq-report-calendar, home gallery caption; one sentence added to faq-receipt-entry for cold-launch receipt scanning (T-829).",
+      "appSource": {
+        "commit": "ffa78d561523c2d723d984685400d976e9ab0ce0",
+        "version": "1.3.2",
+        "build": "1776"
+      },
+      "appStrings": {
+        "reports.display.pie": {
+          "ja": "円グラフ",
+          "en": "Pie chart"
+        },
+        "reports.display.calendar": {
+          "ja": "カレンダー",
+          "en": "Calendar"
+        },
+        "reports.mode.month": {
+          "ja": "月",
+          "en": "Month"
+        },
+        "reports.mode.year": {
+          "ja": "年",
+          "en": "Year"
+        },
+        "settlement day setting (More)": {
+          "ja": "締め日",
+          "en": "Settlement Day"
+        },
+        "tabs": {
+          "ja": "記録／収支／レポート／その他",
+          "en": "Record / Transactions / Reports / More"
+        },
+        "chat.input.menu.scan_receipt": {
+          "ja": "レシートを撮影",
+          "en": "Scan Receipt"
+        },
+        "receipt_record.intent.title": {
+          "ja": "レシートを読み取る",
+          "en": "Scan Receipt"
+        }
+      },
+      "facts": "docs/map/product/reports-and-currency.md section 6 (month = one period by Settlement Day; year = calendar months; wallets follow the budget; choice kept on this device only; a day opens Transactions; a month opens its calendar) and recording.md 4.11-4.16 (cold launch opens the camera before the launch screen). TestFlight 1.3.2 notes (docs/release/testflight-notes/1.3.2.txt) use the same wording for both.",
+      "web_queries": [
+        "家計簿アプリ カレンダー 日ごとの支出 収入 表示 タップ",
+        "budget app calendar view see daily spending and income tap a day",
+        "家計簿 締め日 給料日 設定 カレンダー 期間"
+      ],
+      "web_evidence": [
+        {
+          "url": "https://apps.apple.com/JP/app/id554067740",
+          "quote": "カレンダーでは日付ごとの収支が見える",
+          "source_type": "vendor (App Store listing)"
+        },
+        {
+          "url": "https://apps.apple.com/jp/app/id6757837510",
+          "quote": "毎日の収入と支出を日付ごとに記録する家計簿アプリです。収支カレンダーでお金の流れを確認",
+          "source_type": "vendor (App Store listing)"
+        },
+        {
+          "url": "https://apps.apple.com/app/id6767112741",
+          "quote": "Browse your spending day by day with a full calendar layout. Tap any date to see exactly what you spent and earned.",
+          "source_type": "vendor (App Store listing)"
+        },
+        {
+          "url": "https://apps.apple.com/app/id826488967",
+          "quote": "At-a-Glance Calendar View - The calendar view displays a summary of daily income and expenses",
+          "source_type": "vendor (App Store listing)"
+        },
+        {
+          "url": "https://support.me.moneyforward.com/hc/ja/articles/4406429008025",
+          "quote": "家計簿の集計期間の開始日を給料日に設定 (search result summary, page not opened)",
+          "source_type": "vendor help"
+        }
+      ],
+      "x_search": "Not performed: the grok-x-search skill failed with \"grok executable not found\" (~/.local/bin/grok points to a missing ~/.grok/bin/grok). Personal-usage evidence on X is therefore a gap; the vendor listings above only show that calendar / 日付ごとの収支 / tap a date phrasing is common in this category.",
+      "note": "UI names are the App strings above; the remaining marketing sentences are new and follow the vendor phrasing. Japanese uses 記録, never 記帳."
     }
   ]
 }

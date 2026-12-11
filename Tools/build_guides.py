@@ -163,6 +163,15 @@ SCOPE_NOTES['33-date-background'] = {
     'en': 'The video plays at 1.75× speed. Add up to 64 photos and 64 special-day rules. Monthly dates and weekdays allow multiple selections. With two or more everyday photos, normal switching resumes the next day; with one, the special photo stays until the next special day.',
 }
 
+# Claude (1.3.2, T-856): the report calendar guide, recorded for 1.3.2 and shown from 1.3.2 on.
+RECORDING_IDS_132 = ('34-report-calendar',)
+RECORDING_PREDECESSORS_132 = {'34-report-calendar': '10-reports'}
+ENTRY_POINTS['34-report-calendar'] = ('レポート → カレンダー', 'Reports → Calendar')
+SCOPE_NOTES['34-report-calendar'] = {
+    'ja': '月表示の期間は「締め日」の設定に合わせます。円グラフとカレンダーのどちらを選んだかは、次に開いたときも引き継がれます。動画の金額は見本です。',
+    'en': 'In Month view, the period follows your Settlement Day setting. Kotori remembers whether you chose Pie chart or Calendar the next time you open Reports. The amounts in the video are samples.',
+}
+
 
 def merge_120_clips(base, additions):
     clips = list(base)
@@ -208,8 +217,9 @@ def read_clips(ui_language, media_version='1.1.3'):
     if manifest.get('app_version') != media_version or manifest.get('ui_language') != ui_language:
         raise ValueError(f'Expected app_version={media_version} and ui_language={ui_language}')
     current = media_version == '1.2.1'
-    if media_version == '1.3.0':
-        expected_ids = list(RECORDING_IDS_130 + REPLACEMENT_IDS_130)
+    if media_version in ('1.3.0', '1.3.2'):
+        expected_ids = (list(RECORDING_IDS_130 + REPLACEMENT_IDS_130) if media_version == '1.3.0'
+                        else list(RECORDING_IDS_132))
         recording_ids = [clip['id'] for clip in manifest['clips']]
         if not recording_ids or recording_ids != [i for i in expected_ids if i in recording_ids]:
             raise ValueError(f'{ui_language}/{media_version}: incomplete or unexpected recording order')
@@ -487,6 +497,18 @@ def main():
                         predecessor = RECORDING_PREDECESSORS_130[addition['id']]
                         index = next(i for i, clip in enumerate(base) if clip['id'] == predecessor)
                         base.insert(index + 1, addition)
+        # Claude (1.3.2, T-856): recordings made for 1.3.2, inserted after their predecessor guide.
+        if version in ('1.3.2',) and (MEDIA_ROOT.parent / '1.3.2' / 'ja/manifest.json').is_file():
+            new_ja = read_clips('ja', '1.3.2')
+            new_en = read_clips('en', '1.3.2')
+            check_matching_provenance(new_ja, new_en)
+            for base, additions in ((japanese, new_ja), (english, new_en)):
+                for addition in additions:
+                    if any(clip['id'] == addition['id'] for clip in base):
+                        raise ValueError(f'{addition["id"]}: a 1.3.2 guide must not replace an existing guide')
+                    predecessor = RECORDING_PREDECESSORS_132[addition['id']]
+                    index = next(i for i, clip in enumerate(base) if clip['id'] == predecessor)
+                    base.insert(index + 1, addition)
         # Claude (1.3.0): wording updates for retained recordings live beside the
         # version's pages, so other version sites keep their own copy.
         copy_path = source_root / 'guide-copy.json'

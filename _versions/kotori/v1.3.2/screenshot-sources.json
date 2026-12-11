@@ -118,5 +118,39 @@
       1434
     ],
     "note": "Task A owned illustration; real UI setup; scaled proportionally from 1320x2868. Exact per-locale capture provenance retained in App asset-sources-1.3.json."
+  },
+  "assets/screens/ja/34-report-calendar.jpg": {
+    "app_version": "1.3.2",
+    "app_build": "1776",
+    "capture_date": "2026-12-11",
+    "source_base": "ffa78d561523c2d723d984685400d976e9ab0ce0",
+    "recording_script_commit": "9ca9b18d0187059493a688e3fe4fcfc1e9e1211c",
+    "change": "Report calendar (T-828/T-859): November month calendar with the Pie chart / Calendar switch",
+    "test": "OneSentenceAccountingUITests/testGuide34ReportCalendar (guideCapture 34-month-calendar, same run as guide 34)",
+    "device": "T-856 guide34 ja (iPhone 17 Pro Max), iOS 27.0 (24A434), 45A0C61A-6C08-4BF7-A4AE-62323BC9107A, no Apple account, deleted after capture",
+    "ui_locale": "ja",
+    "raw_size": "1320x2868",
+    "raw_sha256": "03e9d24ba34e1903281f59c6abd45a64d86c24571f6e09081ef6d0f2d5d80255",
+    "web_size": "660x1434",
+    "web_sha256": "c8da252240d1b4c062bceef95ff81f5959d005fa0e38c6edc256a24780a70b81",
+    "resize": "Pillow LANCZOS, JPEG quality 90, optimize",
+    "note": "Real app UI with the synthetic demo seed and the DEBUG report-calendar seed; no UI drawn, moved or replaced."
+  },
+  "assets/screens/en/34-report-calendar.jpg": {
+    "app_version": "1.3.2",
+    "app_build": "1776",
+    "capture_date": "2026-12-11",
+    "source_base": "ffa78d561523c2d723d984685400d976e9ab0ce0",
+    "recording_script_commit": "9ca9b18d0187059493a688e3fe4fcfc1e9e1211c",
+    "change": "Report calendar (T-828/T-859): November month calendar with the Pie chart / Calendar switch",
+    "test": "OneSentenceAccountingUITests/testGuide34ReportCalendar (guideCapture 34-month-calendar, same run as guide 34)",
+    "device": "T-856 guide34 en (iPhone 17 Pro Max), iOS 27.0 (24A434), 160726B8-A5CE-4019-BE94-3366F32BEED3, no Apple account, deleted after capture",
+    "ui_locale": "en-US",
+    "raw_size": "1320x2868",
+    "raw_sha256": "89e84e43cdfc904678057e6edec13aec2ceab13b946337b5150566aed6a315ee",
+    "web_size": "660x1434",
+    "web_sha256": "443301740e5ed2048eddee606864dd7c7c09d66b01b0f7ca7a00efa3941b883b",
+    "resize": "Pillow LANCZOS, JPEG quality 90, optimize",
+    "note": "Real app UI with the synthetic demo seed and the DEBUG report-calendar seed; no UI drawn, moved or replaced."
   }
 }

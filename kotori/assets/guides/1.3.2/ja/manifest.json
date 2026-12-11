@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "render_revision": 3,
+  "app_version": "1.3.2",
+  "app_build": "1776",
+  "source_commit": "ffa78d561523c2d723d984685400d976e9ab0ce0",
+  "device_name": "T-856 guide34 ja (iPhone 17 Pro Max)",
+  "runtime": "iOS 27.0 (24A434)",
+  "provenance_source": "Build and simulator identity supplied by the operator at render time",
+  "rendered_at": "2026-12-11T12:47:10.239183+00:00",
+  "ui_language": "ja",
+  "capture": "Real iOS Simulator UI; synthetic local demonstration data",
+  "clips": [
+    {
+      "id": "34-report-calendar",
+      "title_ja": "カレンダーで日ごとの収支を見る",
+      "title_en": "See each day's spending and income on a calendar",
+      "ui_language": "ja",
+      "duration": 44.133,
+      "bytes": 924412,
+      "steps": [
+        {
+          "time": 1.009,
+          "ja": "「レポート」の図表で「カレンダー」を選びます",
+          "en": "In Reports, switch the chart to Calendar"
+        },
+        {
+          "time": 8.427,
+          "ja": "日ごとの支出と収入が並びます",
+          "en": "Each day shows what you spent and received"
+        },
+        {
+          "time": 11.445,
+          "ja": "日付をタップすると、その日の記録が「収支」に表示されます",
+          "en": "Tap a date to see that day's entries in Transactions"
+        },
+        {
+          "time": 20.437,
+          "ja": "「レポート」に戻って「年」を選ぶと、月ごとの支出と収入が並びます",
+          "en": "Back in Reports, choose Year to see each month's spending and income"
+        },
+        {
+          "time": 35.502,
+          "ja": "月をタップすると、その月のカレンダーが開きます",
+          "en": "Tap a month to open its calendar"
+        }
+      ],
+      "source_take": "34-report-calendar-20261211-214438-410667",
+      "source_device": "45A0C61A-6C08-4BF7-A4AE-62323BC9107A",
+      "source_started_at": 1796993078.603083,
+      "source_stopped_at": 1796993122.734105,
+      "source_wall_duration": 44.131,
+      "source_raw_duration": 37.082,
+      "source_raw_sha256": "1ef80d2d4d43c4afaf686e5e0a2434ac7e259f2e3297148bf0775528605ade8c",
+      "source_manifest_sha256": "d9c47159a264925b2a762b209eec7e2b5cf2a7f8928f6c277efb679c723d875b",
+      "poster_time": 8.927,
+      "render_fingerprint": "98155e071b6ad79e082fe433e68840a90dce3457da22168889159ef5843c59f7",
+      "poster_time_source": "step_default",
+      "poster_fingerprint": "acced7ac310660b0166704cd3714f7d92145e5b78d96e8a18fa9e67139d19688",
+      "sha256": "b352b6453cd94c821168786c157ebe46b266b5578a818ea4b2a9e9bce77db09a",
+      "poster_sha256": "c01438059e85344bbb060e403107440e501f7157a1b69e0ece4ed91bbac583fe",
+      "recording_script": {
+        "repository": "kotori",
+        "file": "OneSentenceAccountingUITests/Guide132RecordingUITests.swift",
+        "commit": "9ca9b18d0187059493a688e3fe4fcfc1e9e1211c",
+        "method": "testGuide34ReportCalendar",
+        "file_sha256": "6f8ae5ca2923258233e106f8062049c06bb690d6c94a098d2dbd5a1f02c96001",
+        "seeder_sha256": "facc449cd2894a1975e3769e200211e9857b01f59dbfaf12377fac2d6d6b2c34",
+        "note": "Product source_commit ffa78d56 is the TestFlight 1.3.2 (1776) packaging point the user accepted the calendar on. The recorded Debug build adds only this commit: the UI test and a DEBUG-only seeder change (English names for the report-calendar demo entries). Budget notices were switched off in More > Notifications before the take; the over-budget state comes from stacking two demo seeds."
+      },
+      "caption_timing_review": {
+        "method": "Rendered 30 fps video decoded from the start and sampled at 1 fps into a contact sheet.",
+        "result": "Each caption appears at, or up to about 2 seconds before, the operation it describes; the calendar, the day in Transactions, the year grid and the opened month are each visible while their caption is shown. No step time was changed."
+      },
+      "poster_review": "Default frame (second step + 0.5 s): the month calendar with the Pie chart / Calendar switch at the top of the card.",
+      "demo_data": "ScreenshotDemoSeeder standard seed plus OSA_UI_TEST_REPORT_CALENDAR (synthetic entries on past days of this year); capture date 2026-12-11, month start day 1."
+    }
+  ]
+}
