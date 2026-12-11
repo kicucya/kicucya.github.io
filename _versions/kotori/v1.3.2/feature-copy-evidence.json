@@ -235,47 +235,6 @@
       ],
       "x_search": "Not performed: the grok-x-search skill failed with \"grok executable not found\" (~/.local/bin/grok points to a missing ~/.grok/bin/grok). Personal-usage evidence on X is therefore a gap; the vendor listings above only show that calendar / 日付ごとの収支 / tap a date phrasing is common in this category.",
       "note": "UI names are the App strings above; the remaining marketing sentences are new and follow the vendor phrasing. Japanese uses 記録, never 記帳."
-    },
-    {
-      "date": "2026-12-12",
-      "ticket": "T-827",
-      "scope": "1.3.2 FAQ faq-amount-units (amounts written with 千/万/億, e.g. 30万, 8万5,000円); Japanese and English support pages only. No video, no feature card, no NEW badge.",
-      "userDirection": "Major 26/12/12: 「1782 验收过了 写 FAQ」",
-      "appSource": {
-        "commit": "78d92a6809ed30fc6209d049aef6f8110f24f95f",
-        "version": "1.3.2",
-        "build": "1782"
-      },
-      "appStrings": {
-        "more.app_language": {
-          "ja": "アプリの言語",
-          "en": "App Language"
-        },
-        "settings.currency.title": {
-          "ja": "メイン通貨",
-          "en": "Primary Currency"
-        }
-      },
-      "facts": "docs/map/product/recording.md section 3 items 1, 28-30, 32 and 35 and acceptance cases V45-V47: 給料 30万 = 300,000; 家賃 8.5万 = 85,000; 1万2000円 ランチ = 12,000 yen; all entry points share one rule; active when the app language is Japanese or Chinese or the primary currency is JPY / CNY / TWD / HKD; otherwise 30万 = 30 while 5万円 = 50,000 yen; 1万歩 is not an amount. Edge cases still marked as open in the design page are not described.",
-      "web_queries": [
-        "家計簿アプリ 金額入力 「万」「千」 単位 入力できる 30万",
-        "\"8万5千円\" OR \"30万\" 給料 家賃 書き方 万 千 億 金額 表記",
-        "Japanese numbers 万 man ten thousand how amounts are written 30万 yen explained"
-      ],
-      "web_evidence": [
-        {
-          "url": "https://oercollective.caul.edu.au/japanese/?p=3811",
-          "quote": "Arabic numerals are used in combination with Kanji, such as in 5万 (search result summary, page not opened)",
-          "source_type": "open textbook"
-        },
-        {
-          "url": "https://biz.moneyforward.com/invoice/basic/56394/",
-          "quote": "100万円 written as ¥1,000,000- on receipts (search result summary, page not opened)",
-          "source_type": "vendor guide"
-        }
-      ],
-      "x_search": "Not performed: ~/.local/bin/grok still points to a missing ~/.grok/bin/grok.",
-      "note": "The two setting names are existing App strings; no UI term or translation was added. The first query found no household-budget app that documents 万/千 input, so the wording follows the 1.3.2 TestFlight notes (docs/release/testflight-notes/1.3.2.txt, item 3), with 表示言語 replaced by the App string アプリの言語. Japanese copy uses 記録."
     }
   ]
 }
