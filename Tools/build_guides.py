@@ -168,8 +168,8 @@ RECORDING_IDS_132 = ('34-report-calendar',)
 RECORDING_PREDECESSORS_132 = {'34-report-calendar': '10-reports'}
 ENTRY_POINTS['34-report-calendar'] = ('レポート → カレンダー', 'Reports → Calendar')
 SCOPE_NOTES['34-report-calendar'] = {
-    'ja': '月表示の期間は「締め日」の設定に合わせます。円グラフとカレンダーのどちらを選んだかは、次に開いたときも引き継がれます。動画の金額は見本です。',
-    'en': 'In Month view, the period follows your Settlement Day setting. Kotori remembers whether you chose Pie chart or Calendar the next time you open Reports. The amounts in the video are samples.',
+    'ja': '記録のない日をタップすると、その日付が入った手動入力の画面が開きます。レポートの画面を右へスワイプすると前の期間、左へスワイプすると次の期間に切り替わります。月表示の期間は「締め日」の設定に合わせます。円グラフとカレンダーのどちらを選んだかは、次に開いたときも引き継がれます。動画の金額は見本です。',
+    'en': 'Tap a day with no entries to open Manual Input with that date filled in. Swipe right in Reports for the previous period, or left for the next one. In Month view, the period follows your Settlement Day setting. Kotori remembers whether you chose Pie chart or Calendar the next time you open Reports. The amounts in the video are samples.',
 }
 
 

@@ -235,6 +235,45 @@
       ],
       "x_search": "Not performed: the grok-x-search skill failed with \"grok executable not found\" (~/.local/bin/grok points to a missing ~/.grok/bin/grok). Personal-usage evidence on X is therefore a gap; the vendor listings above only show that calendar / 日付ごとの収支 / tap a date phrasing is common in this category.",
       "note": "UI names are the App strings above; the remaining marketing sentences are new and follow the vendor phrasing. Japanese uses 記録, never 記帳."
+    },
+    {
+      "date": "2026-12-16",
+      "ticket": "T-1095 / T-1129",
+      "scope": "1.3.2 report calendar card and guide 34 scope note: recording from a day with no entries, and swiping between periods. Text only; guide 34 video, captions and poster unchanged.",
+      "appSource": {
+        "commit": "7c8347d389be7f22c1c20cbff7b46efd8779e8a5",
+        "version": "1.3.2",
+        "build": "1800"
+      },
+      "appStrings": {
+        "recording.manual_input": {
+          "ja": "手動入力",
+          "en": "Manual Input"
+        },
+        "tab.reports": {
+          "ja": "レポート",
+          "en": "Reports"
+        }
+      },
+      "facts": "docs/map/product/reports-and-currency.md 4.13-4.21 and 6.14-6.19 (right = previous period, left = next, periods without entries are skipped; an empty day inside the period opens the manual form with that date).",
+      "web_evidence": [
+        {
+          "url": "https://apps.apple.com/jp/app/id914305392",
+          "quote": "カレンダーをスワイプすることで月の移動ができるようになりました",
+          "source_type": "vendor (App Store release notes), page read"
+        },
+        {
+          "url": "https://apps.apple.com/jp/app/id6754380067",
+          "quote": "入力画面が開きます",
+          "source_type": "vendor (App Store listing), page read"
+        },
+        {
+          "url": "https://apps.apple.com/app/id455028239",
+          "quote": "Tap any date to add or review expenses",
+          "source_type": "vendor (App Store listing), search result text"
+        }
+      ],
+      "x_search": "Grok/X is not available on this host; no X search claimed."
     }
   ]
 }
