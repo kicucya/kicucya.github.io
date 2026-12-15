@@ -362,4 +362,4 @@ App 的 T-1129 随 1.3.2 上：日历点没有收支的日子，打开日期已�
 
 - 功能页日历卡片和 34 号教程的说明各加两句（日、英）。34 号视频、字幕和海报不变：原来的操作和结果仍然准确。
 - 点总预算打开预算设置（T-1111）只是多一个入口，不单写。
-- 更新说明（registry 的 `release_notes`）等 App Store 更新说明的新稿定下后再改。
+- 更新说明（registry 的 `release_notes`）换成 26/12/16 批准的 App Store 更新说明新稿，日、英、繁中各 4 条，用语来源见 App 仓 `docs/publishing/1.3.2-store-copy-evidence.json`。

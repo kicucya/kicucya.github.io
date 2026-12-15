@@ -1,24 +1,27 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-16",
   "scope": "1.3.2 website release notes",
-  "userDirection": "The user approved the Japanese 1.3.2 App Store What's New on 2026-12-14 (App ticket T-1095, T-1100). The amount-magnitude feature is hidden and not mentioned (T-827#82).",
+  "userDirection": "The user approved the Japanese 1.3.2 App Store What's New on 2026-12-14 (App ticket T-1095, T-1100). The amount-magnitude feature is hidden and not mentioned (T-827#82). On 2026-12-16 the user approved a new second line for T-1129 (record from an empty calendar day; swipe between periods) and authorized publishing this site (T-1095#43).",
   "sourceLanguage": "ja",
   "copy": {
     "ja": [
       "レポートの円グラフを、カレンダー表示に切り替えられるようになりました。日ごとの支出と収入がひと目でわかります。",
+      "カレンダーの記録がない日から、その日の収支を直接記録できるようになりました。レポートの期間も、左右のスワイプで切り替えられます。",
       "コントロールセンターやショートカットからレシートを撮るとき、すぐにカメラが開くようになりました。",
       "締め日を29〜31日にしているときの期間の区切りなど、細かな不具合を直しました。"
     ],
     "en": [
       "In Reports, you can now switch the pie chart to a calendar view that shows daily expenses and income at a glance.",
+      "You can now add expenses and income directly from a day with no entries on the calendar. In Reports, you can also swipe left or right to change the period.",
       "When you scan a receipt from Control Center or Shortcuts, the camera now opens right away.",
       "Fixed minor bugs, including how periods are divided when the Settlement Day is set to the 29th–31st."
     ],
     "zh-hant": [
       "報表中的圓餅圖現在可以切換為月曆顯示，每天的支出和收入一目瞭然。",
+      "現在可以從月曆上沒有記錄的日子，直接記下當天的收支。在報表中左右滑動，也能切換期間。",
       "從控制中心或捷徑拍攝發票或收據時，相機會立即開啟。",
       "修正了一些小問題，包括結算日設為 29～31 日時的期間劃分。"
     ]
   },
-  "evidence": "Same text as the App Store notes. Term and phrasing sources: App repo docs/publishing/1.3.2-store-copy-evidence.json. Gaps recorded there: zh-hant line 1「一目瞭然」, and for all non-English locales lines 2–3 have no direct web usage evidence beyond reused App and Apple UI terms."
+  "evidence": "Same text as the App Store notes. Term and phrasing sources: App repo docs/publishing/1.3.2-store-copy-evidence.json. Gaps recorded there: zh-hant line 1「一目瞭然」, and for all non-English locales the receipt and Settlement Day lines have no direct web usage evidence beyond reused App and Apple UI terms. Sources for the second line are under line2_evidence in the same file."
 }
