@@ -28,7 +28,7 @@ GUIDES = ROOT / 'kotori/assets/guides'
 SHARED = 'kotori/assets/shared'
 # Code stays per version; only these file types are shared between versions.
 SHARED_TYPES = {'.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.ico', '.woff2', '.woff'}
-SITE = 'https://kicucya.github.io'
+SITE = 'https://kicucya.com'
 PAGES = {'index.html': 'ja', 'index-en.html': 'en', 'features.html': 'ja',
          'features-en.html': 'en', 'support-ja.html': 'ja', 'support.html': 'en',
          'privacy-ja.html': 'ja', 'privacy.html': 'en', 'privacy-zh-Hant.html': 'zh-hant'}
@@ -208,7 +208,7 @@ def validate(expected):
   for ref in refs:
    url = urlsplit(ref)
    if url.scheme or url.netloc:
-    if url.netloc != 'kicucya.github.io': continue
+    if url.netloc != 'kicucya.com': continue
     path = unquote(url.path).lstrip('/')
    elif url.path.startswith('/'):
     path = unquote(url.path).lstrip('/')
