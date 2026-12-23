@@ -29,9 +29,11 @@
   /* 这是展示页：长按不该选中文字、也不该弹出图片菜单（手机上会连着粒子区域一起选中）。只有邮箱留着可选，方便复制。 */
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .mail { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
-  /* 切换语言：文字先糊着淡出，换好再淡入，和粒子字标的过渡同时发生，不是一下子跳过去 */
-  html.lang-out [data-ja], html.lang-out [data-ja-src] { opacity: 0 !important; filter: blur(6px); transition: opacity .16s ease, filter .16s ease !important; }
-  html.lang-in [data-ja], html.lang-in [data-ja-src] { transition: opacity .32s ease, filter .32s ease !important; }
+  /* 切换语言：每屏的内容整块先糊着淡出，换好再淡入，和粒子字标的过渡同时发生。
+     不只淡有译文的字：没翻译的标题（unroll、Fear & Greed）字号也跟着语言变，下面的按钮会被顶着挪位置，
+     所以凡是会动的都一起过渡，不让任何一处硬切。粒子画在另一层，不受影响。 */
+  html.lang-out .scene > *, html.lang-out .brand { opacity: 0 !important; filter: blur(6px); transition: opacity .16s ease, filter .16s ease !important; }
+  html.lang-in .scene > *, html.lang-in .brand { transition: opacity .32s ease, filter .32s ease !important; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 
   #gl { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; visibility: hidden; }
