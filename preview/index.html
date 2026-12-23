@@ -25,7 +25,13 @@
   body { margin: 0; font-family: var(--sans); line-height: 1.65; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
   h1, h2, p { margin: 0; }
   a { color: inherit; text-decoration: none; }
-  img { display: block; max-width: 100%; }
+  img { display: block; max-width: 100%; -webkit-user-drag: none; }
+  /* 这是展示页：长按不该选中文字、也不该弹出图片菜单（手机上会连着粒子区域一起选中）。只有邮箱留着可选，方便复制。 */
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .mail { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  /* 切换语言：文字先糊着淡出，换好再淡入，和粒子字标的过渡同时发生，不是一下子跳过去 */
+  html.lang-out [data-ja], html.lang-out [data-ja-src] { opacity: 0 !important; filter: blur(6px); transition: opacity .16s ease, filter .16s ease !important; }
+  html.lang-in [data-ja], html.lang-in [data-ja-src] { transition: opacity .32s ease, filter .32s ease !important; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 
   #gl { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; visibility: hidden; }
@@ -243,8 +249,7 @@
   /* ---------- 语言 ---------- */
   var texts = [].slice.call(document.querySelectorAll('[data-ja]'));
   texts.forEach(function (el) { el.setAttribute('data-en', el.innerHTML); });
-  function setLang(next) {
-    lang = next;
+  function swapTexts(next) {
     root.lang = next;
     texts.forEach(function (el) { el.innerHTML = el.getAttribute(next === 'ja' ? 'data-ja' : 'data-en'); });
     [['data-ja-href', 'href'], ['data-ja-src', 'src']].forEach(function (pair) {
@@ -254,11 +259,30 @@
         el.setAttribute(pair[1], el.getAttribute(next === 'ja' ? pair[0] : keep));
       });
     });
+    document.title = next === 'ja' ? 'きくちゃ — 小さなアプリを、じっくり淹れる。' : 'kicucya — Small apps, slowly steeped.';
+  }
+  /* 两种语言的文字高度不同，换完后各屏的位置会变；记住所在屏和屏内偏移再还原，页面才不会跟着跳 */
+  function keepPlace(fn) {
+    var i = sceneAt(), off = scrollY - topOf(i);
+    fn();
+    var y = topOf(i) + Math.max(0, Math.min(off, endOf(i) - topOf(i)));
+    if (Math.abs(y - scrollY) > 1) window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  }
+  var langTimer = 0;
+  function setLang(next, instant) {
+    lang = next;
     [].forEach.call(document.querySelectorAll('.lang button'), function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === next));
     });
-    document.title = next === 'ja' ? 'きくちゃ — 小さなアプリを、じっくり淹れる。' : 'kicucya — Small apps, slowly steeped.';
-    if (onLang) onLang();
+    if (onLang) onLang();          /* 粒子字标立刻开始过渡 */
+    clearTimeout(langTimer);
+    if (instant || reduce) { root.classList.remove('lang-out', 'lang-in'); swapTexts(next); return; }
+    root.classList.remove('lang-in'); root.classList.add('lang-out');
+    langTimer = setTimeout(function () {
+      keepPlace(function () { swapTexts(next); });
+      root.classList.remove('lang-out'); root.classList.add('lang-in');
+      langTimer = setTimeout(function () { root.classList.remove('lang-in'); }, 360);
+    }, 170);
   }
   [].forEach.call(document.querySelectorAll('.lang button'), function (b) {
     b.addEventListener('click', function () {
@@ -274,7 +298,7 @@
   });
   var q = /[?&]lang=(ja|en)\b/.exec(location.search);
   var initial = q ? q[1] : (/^ja\b/i.test(navigator.language || '') ? 'ja' : 'en');
-  if (initial === 'ja') setLang('ja');
+  if (initial === 'ja') setLang('ja', true);
 
   /* ---------- 页头、液位的颜色跟随所在屏 ---------- */
   var tone = [['#fff', '#17592a'], ['#0c3818', '#ffd800'], ['#fff', '#0c3818'], ['#0c3818', '#ffb800'], ['#fff', '#17592a']];
@@ -378,14 +402,20 @@
   /* ---------- 手机样机随指针倾斜 ---------- */
   var phone = document.querySelector('.phone');
   var mouse = { x: -9999, y: -9999 };
+  /* 手指点在按钮或链接上不算搅茶：否则热点会瞬间跳到按钮那里闪一下（点语言切换时最明显） */
+  var touchOnControl = false;
+  addEventListener('pointerdown', function (e) {
+    touchOnControl = e.pointerType === 'touch' && !!(e.target.closest && e.target.closest('a, button'));
+  }, { capture: true, passive: true });
   addEventListener('pointermove', function (e) {
+    if (touchOnControl) return;
     mouse.x = e.clientX; mouse.y = e.clientY;
     phone.style.setProperty('--px', (e.clientX / innerWidth - 0.5).toFixed(3));
     phone.style.setProperty('--py', (e.clientY / innerHeight - 0.5).toFixed(3));
   }, { passive: true });
   function away() { mouse.x = -9999; mouse.y = -9999; }
-  addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') away(); });
-  addEventListener('pointercancel', away);
+  addEventListener('pointerup', function (e) { touchOnControl = false; if (e.pointerType === 'touch') away(); });
+  addEventListener('pointercancel', function () { touchOnControl = false; away(); });
   document.addEventListener('pointerleave', away);
 
   /* ---------- WebGL ---------- */
@@ -664,8 +694,8 @@
     }
     var click = { x: 0, y: 0, t: -100 };
     addEventListener('pointerdown', function (e) {
-      mouse.x = e.clientX; mouse.y = e.clientY;
       if (e.target.closest && e.target.closest('a, button')) return;
+      mouse.x = e.clientX; mouse.y = e.clientY;
       click.x = e.clientX; click.y = e.clientY; click.t = performance.now() / 1000;
     }, { passive: true });
 
