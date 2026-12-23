@@ -3,90 +3,301 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>kicucya - Apps</title>
+  <title>kicucya — Apps for iOS and macOS</title>
+  <meta name="description" content="kicucya is an independent developer making small, focused apps for iOS and macOS, including Kotori, expense logging that feels like a chat.">
+  <meta property="og:title" content="kicucya — Apps for iOS and macOS">
+  <meta property="og:description" content="Small, focused apps for iOS and macOS by an independent developer.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kicucya.com/">
+  <link rel="canonical" href="https://kicucya.com/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%232e2a22'/%3E%3Ctext x='32' y='45' font-family='ui-rounded,-apple-system,Helvetica,Arial,sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23f0c04a'%3Ek%3C/text%3E%3C/svg%3E">
   <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 40px 20px;
-      line-height: 1.6;
-      color: #333;
-      background: #fafafa;
+    /* 色板取自 kotori/assets/site.css，保持主站与 Kotori 站同一设计语言 */
+    :root {
+      --cream: #fbf7ee;
+      --cream-2: #f4ead2;
+      --card: #fffdf8;
+      --ink: #2e2a22;
+      --ink-soft: #6b6456;
+      --ink-faint: #a0967f;
+      --gold: #c8881c;
+      --blue: #2e84c4;
+      --line: rgba(46,42,34,0.10);
+      --shadow: rgba(46,42,34,0.08);
+      --pill-bg: #2e2a22;
+      --pill-fg: #fbf7ee;
+      --maxw: 920px;
     }
-    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
-    .subtitle { color: #666; margin-bottom: 2rem; }
-    .app {
-      background: #fff;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    }
-    .app h2 { font-size: 1.1rem; margin: 0 0 4px 0; }
-    .app .desc { color: #666; font-size: 0.9rem; margin-bottom: 12px; }
-    .app .links a {
-      display: inline-block;
-      margin-right: 16px;
-      font-size: 0.9rem;
-      color: #007aff;
-      text-decoration: none;
-    }
-    .app .links a:hover { text-decoration: underline; }
-    footer { margin-top: 40px; font-size: 0.85rem; color: #999; }
     @media (prefers-color-scheme: dark) {
-      body { background: #1c1c1e; color: #f5f5f7; }
-      .subtitle { color: #98989d; }
-      .app { background: #2c2c2e; }
-      .app .desc { color: #98989d; }
-      .app .links a { color: #0a84ff; }
-      footer { color: #636366; }
+      :root {
+        --cream: #1f1c17;
+        --cream-2: #26221b;
+        --card: #2b2820;
+        --ink: #f4ead2;
+        --ink-soft: #c3b9a3;
+        --ink-faint: #a0967f;
+        --gold: #e6b450;
+        --blue: #6fb1e8;
+        --line: rgba(244,234,210,0.12);
+        --shadow: rgba(0,0,0,0.4);
+        --pill-bg: #f4ead2;
+        --pill-fg: #221e18;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .wordmark {
+      font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Zen Maru Gothic", -apple-system, sans-serif;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      margin: 0;
+    }
+    a { color: var(--blue); }
+    img { max-width: 100%; display: block; }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+    /* 导航 */
+    .site-nav {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--cream) 88%, transparent);
+      backdrop-filter: saturate(140%) blur(12px);
+      -webkit-backdrop-filter: saturate(140%) blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .site-nav .wrap { display: flex; align-items: center; gap: 22px; height: 58px; }
+    .wordmark { font-size: 1.15rem; color: var(--ink); text-decoration: none; }
+    .nav-links { display: flex; gap: 20px; }
+    .nav-links a { color: var(--ink-soft); text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-lang { margin-left: auto; font-size: 0.85rem; color: var(--ink-faint); white-space: nowrap; }
+    .nav-lang a { color: var(--ink-soft); text-decoration: none; }
+    .nav-lang a[aria-current="true"] { color: var(--ink); font-weight: 700; }
+
+    /* 开头 */
+    .hero { padding: 72px 0 48px; }
+    .eyebrow { font-size: 0.8rem; font-weight: 700; color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 10px; }
+    .hero h1 { font-size: clamp(2.2rem, 6vw, 3.2rem); }
+    .hero .lead { font-size: 1.1rem; color: var(--ink-soft); max-width: 34em; margin: 14px 0 0; }
+    .contact { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card);
+      color: var(--ink); text-decoration: none; font-size: 0.9rem; font-weight: 500;
+    }
+    .chip:hover { border-color: var(--gold); }
+    .chip svg { width: 16px; height: 16px; flex: none; }
+
+    /* 作品 */
+    .apps { padding: 8px 0 72px; }
+    .section-title { font-size: 1.3rem; margin-bottom: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 8px 28px var(--shadow);
+    }
+    .app-icon {
+      width: 76px; height: 76px; flex: none;
+      border-radius: 18px; border: 1px solid var(--line);
+      background: var(--cream-2);
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .app-icon img { width: 82%; height: auto; }
+    .app-icon.is-placeholder {
+      border-style: dashed; border-color: var(--ink-faint);
+      font-family: ui-rounded, -apple-system, sans-serif; font-weight: 700; font-size: 1.5rem; color: var(--ink-faint);
+    }
+    .app-name { font-size: 1.35rem; }
+    .app-sub { font-size: 0.88rem; color: var(--ink-faint); margin: 2px 0 0; }
+    .app-desc { color: var(--ink-soft); margin: 14px 0 0; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 20px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--pill-bg); color: var(--pill-fg);
+      font-weight: 700; font-size: 0.95rem;
+      padding: 11px 22px; border-radius: 999px; text-decoration: none;
+    }
+    .btn svg { width: 16px; height: 16px; }
+    .btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+    .btn.is-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    .btn.is-ghost:hover { border-color: var(--gold); }
+    .minor-links { display: flex; gap: 16px; font-size: 0.88rem; }
+    .minor-links a { color: var(--ink-soft); text-decoration: none; }
+    .minor-links a:hover { color: var(--gold); text-decoration: underline; }
+
+    .featured {
+      display: grid; grid-template-columns: 1fr 250px; gap: 36px;
+      padding: 36px 40px 0; overflow: hidden;
+    }
+    .featured .body { padding-bottom: 36px; }
+    .featured .head { display: flex; align-items: center; gap: 18px; }
+    /* 截图只露出上半截，避免卡片被整张长图撑高 */
+    .featured .shot { align-self: end; height: 330px; overflow: hidden; }
+    .featured .shot img {
+      width: 100%; height: auto;
+      border-radius: 28px 28px 0 0;
+      border: 1px solid var(--line); border-bottom: 0;
+      box-shadow: 0 -4px 24px var(--shadow);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+    .small { padding: 28px; }
+    .small .head { display: flex; align-items: center; gap: 16px; }
+    .small .app-icon { width: 60px; height: 60px; border-radius: 14px; }
+    .small .app-name { font-size: 1.1rem; }
+
+    /* 页脚 */
+    .site-footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 0.85rem; color: var(--ink-faint); }
+    .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+    .site-footer a { color: var(--ink-soft); text-decoration: none; }
+    .site-footer a:hover { color: var(--gold); }
+
+    @media (max-width: 720px) {
+      .hero { padding: 48px 0 36px; }
+      .featured { grid-template-columns: 1fr; padding: 28px 24px 0; gap: 28px; }
+      .featured .body { padding-bottom: 0; }
+      .featured .shot { width: 240px; height: 300px; margin: 0 auto; }
+      .grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
     }
   </style>
 </head>
 <body>
-  <h1>kicucya</h1>
-  <p class="subtitle">iOS / macOS Apps</p>
 
-  <div class="app">
-    <h2>Kotori</h2>
-    <p class="desc">ことり 一言家計簿 — One-Line Expenses</p>
-    <div class="links">
-      <a href="kotori/index-en.html" data-ja="kotori/index.html">Website</a>
-      <a href="kotori/privacy.html" data-ja="kotori/privacy-ja.html">Privacy Policy</a>
-      <a href="kotori/support.html" data-ja="kotori/support-ja.html">Support</a>
-    </div>
-  </div>
+  <header class="site-nav"><div class="wrap">
+    <a class="wordmark" href="./">kicucya</a>
+    <nav class="nav-links">
+      <a href="#apps" data-ja="アプリ">Apps</a>
+      <!-- 博客与关于页上线后在此加入口：<a href="blog/">Blog</a> <a href="about/">About</a> -->
+      <a href="mailto:support@kicucya.com" data-ja="お問い合わせ">Contact</a>
+    </nav>
+    <span class="nav-lang"><a href="?lang=en" data-lang="en" aria-current="true">EN</a> / <a href="?lang=ja" data-lang="ja">日本語</a></span>
+  </div></header>
 
-  <div class="app">
-    <h2>unroll</h2>
-    <p class="desc">Stitch Long Screenshots</p>
-    <div class="links">
-      <a href="unroll/privacy.html">Privacy Policy</a>
-      <a href="unroll/support.html">Support</a>
-    </div>
-  </div>
+  <main>
+    <section class="hero"><div class="wrap">
+      <p class="eyebrow" data-ja="個人開発">Independent developer</p>
+      <h1>kicucya</h1>
+      <p class="lead" data-ja="iOS と macOS 向けに、小さくて使いやすいアプリを作っています。">I make small, focused apps for iOS and macOS.</p>
+      <div class="contact">
+        <a class="chip" href="mailto:support@kicucya.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg>
+          support@kicucya.com
+        </a>
+        <a class="chip" href="https://github.com/kicucya">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 015 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0012 2z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div></section>
 
-  <div class="app">
-    <h2>Fear &amp; Greed Index Widget</h2>
-    <p class="desc">Stock &amp; Crypto Index Tracker</p>
-    <div class="links">
-      <a href="feargreed/privacy.html">Privacy Policy</a>
-      <a href="feargreed/support.html">Support</a>
-    </div>
-  </div>
+    <section class="apps" id="apps"><div class="wrap">
+      <h2 class="section-title" data-ja="アプリ">Apps</h2>
+
+      <article class="card featured">
+        <div class="body">
+          <div class="head">
+            <div class="app-icon"><img src="kotori/assets/shared/8865386f7eb37e69ca5c.png" width="936" height="874" alt=""></div>
+            <div>
+              <h3 class="app-name" data-ja="ことり 一言家計簿">Kotori</h3>
+              <p class="app-sub" data-ja="Kotori">One-Line Expenses</p>
+            </div>
+          </div>
+          <p class="app-desc" data-ja="家計簿を、チャット感覚で。ひとことで記録、ショートカットならアプリを開かずに。相棒の小鳥「ことり」と、日々の支出を気軽に残せます。">Expense logging that feels like a chat. Log it in one sentence, or use Shortcuts without opening the app. Keep everyday spending with Kotori, your little budget bird.</p>
+          <div class="actions">
+            <a class="btn" href="https://apps.apple.com/app/id6774926670" data-ja-href="https://apps.apple.com/jp/app/id6774926670">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.19-1.73-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.11 8.79.73 1.06 1.6 2.25 2.75 2.21 1.1-.04 1.52-.71 2.85-.71s1.71.71 2.88.69c1.19-.02 1.94-1.08 2.67-2.15.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.31-.89-2.33-3.54zM14.2 6.1c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.69-.92 2.69.98.08 1.98-.5 2.58-1.23z"/></svg>
+              App Store
+            </a>
+            <a class="btn is-ghost" href="kotori/index-en.html" data-ja-href="kotori/index.html" data-ja="公式サイト">Website</a>
+            <span class="minor-links">
+              <a href="kotori/privacy.html" data-ja-href="kotori/privacy-ja.html" data-ja="プライバシーポリシー">Privacy Policy</a>
+              <a href="kotori/support.html" data-ja-href="kotori/support-ja.html" data-ja="サポート">Support</a>
+            </span>
+          </div>
+        </div>
+        <div class="shot">
+          <img src="kotori/assets/shared/2f418b10dcf36c8ddc21.jpg" data-ja-src="kotori/assets/shared/f170acdac6211e91cb60.jpg" width="660" height="1435" alt="Kotori record screen" data-ja-alt="ことり アプリの記録画面">
+        </div>
+      </article>
+
+      <div class="grid">
+        <article class="card small">
+          <div class="head">
+            <!-- 样稿占位：待补 unroll 图标 -->
+            <div class="app-icon is-placeholder" aria-hidden="true">u</div>
+            <div>
+              <h3 class="app-name">unroll</h3>
+            </div>
+          </div>
+          <p class="app-desc" data-ja="長いスクリーンショットをつなげて1枚に。">Stitch Long Screenshots</p>
+          <div class="actions">
+            <!-- 样稿占位：待补 unroll 的 App Store 链接 -->
+            <a class="btn" aria-disabled="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.19-1.73-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.11 8.79.73 1.06 1.6 2.25 2.75 2.21 1.1-.04 1.52-.71 2.85-.71s1.71.71 2.88.69c1.19-.02 1.94-1.08 2.67-2.15.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.31-.89-2.33-3.54zM14.2 6.1c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.69-.92 2.69.98.08 1.98-.5 2.58-1.23z"/></svg>
+              App Store
+            </a>
+            <span class="minor-links">
+              <a href="unroll/privacy.html" data-ja-href="unroll/privacy-ja.html" data-ja="プライバシーポリシー">Privacy Policy</a>
+              <a href="unroll/support.html" data-ja="サポート">Support</a>
+            </span>
+          </div>
+        </article>
+
+        <article class="card small">
+          <div class="head">
+            <!-- 样稿占位：待补 Fear & Greed Index Widget 图标 -->
+            <div class="app-icon is-placeholder" aria-hidden="true">F</div>
+            <div>
+              <h3 class="app-name">Fear &amp; Greed Index Widget</h3>
+            </div>
+          </div>
+          <p class="app-desc" data-ja="株式と暗号資産の指数をウィジェットで確認。">Stock &amp; Crypto Index Tracker</p>
+          <div class="actions">
+            <!-- 样稿占位：待补 Fear & Greed Index Widget 的 App Store 链接 -->
+            <a class="btn" aria-disabled="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.19-1.73-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.11 8.79.73 1.06 1.6 2.25 2.75 2.21 1.1-.04 1.52-.71 2.85-.71s1.71.71 2.88.69c1.19-.02 1.94-1.08 2.67-2.15.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.31-.89-2.33-3.54zM14.2 6.1c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.69-.92 2.69.98.08 1.98-.5 2.58-1.23z"/></svg>
+              App Store
+            </a>
+            <span class="minor-links">
+              <a href="feargreed/privacy.html" data-ja-href="feargreed/privacy-ja.html" data-ja="プライバシーポリシー">Privacy Policy</a>
+              <a href="feargreed/support.html" data-ja="サポート">Support</a>
+            </span>
+          </div>
+        </article>
+      </div>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="wrap">
+    <span>© 2026 kicucya</span>
+    <a href="mailto:support@kicucya.com">support@kicucya.com</a>
+  </div></footer>
 
   <script>
-    // Kotori 入口按浏览器环境语言路由:日语环境 → 日文页,其它 → 英文页(HTML 默认即英文)。
-    // 渐进增强:无 JS 时链接仍可用(退英文页),爬虫也取英文默认。
+    // 语言:默认英文(无 JS 与爬虫取英文);?lang= 优先,其次浏览器语言为日语时切日文。
     (function () {
-      var lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
-      if (lang.indexOf('ja') !== 0) return;            // 非日语环境:保持英文默认
-      var links = document.querySelectorAll('a[data-ja]');
-      for (var i = 0; i < links.length; i++) {
-        links[i].setAttribute('href', links[i].getAttribute('data-ja'));
-      }
+      var q = new URLSearchParams(location.search).get('lang');
+      var nav = (navigator.language || '').toLowerCase();
+      var ja = q ? q === 'ja' : nav.indexOf('ja') === 0;
+      if (!ja) return;
+      document.documentElement.lang = 'ja';
+      document.querySelectorAll('[data-ja]').forEach(function (el) { el.textContent = el.getAttribute('data-ja'); });
+      document.querySelectorAll('[data-ja-href]').forEach(function (el) { el.setAttribute('href', el.getAttribute('data-ja-href')); });
+      document.querySelectorAll('[data-ja-src]').forEach(function (el) { el.setAttribute('src', el.getAttribute('data-ja-src')); });
+      document.querySelectorAll('[data-ja-alt]').forEach(function (el) { el.setAttribute('alt', el.getAttribute('data-ja-alt')); });
+      document.querySelectorAll('.nav-lang a').forEach(function (el) {
+        if (el.getAttribute('data-lang') === 'ja') el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
+      });
     })();
   </script>
 </body>
