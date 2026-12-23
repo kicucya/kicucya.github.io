@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kicucya — Small apps, slowly steeped.</title>
-<meta name="description" content="kicucya makes small apps for iOS and macOS: Kotori, unroll, and Fear &amp; Greed Index Widget.">
-<meta property="og:title" content="kicucya — Small apps, slowly steeped.">
-<meta property="og:description" content="Small apps for iOS and macOS: Kotori, unroll, and Fear &amp; Greed Index Widget.">
+<title>kicucya</title>
+<meta name="description" content="kicucya makes apps for iOS and macOS: Kotori, unroll, and Fear &amp; Greed Index Widget.">
+<meta property="og:title" content="kicucya">
+<meta property="og:description" content="Apps for iOS and macOS: Kotori, unroll, and Fear &amp; Greed Index Widget.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kicucya.com/">
 <link rel="canonical" href="https://kicucya.com/">
@@ -68,7 +68,6 @@
   h1 { font-size: min(23vw, 40svh); line-height: 1.15; font-weight: 900; letter-spacing: -.045em; color: var(--yellow); white-space: nowrap; }
   html[lang="ja"] h1 { font-size: min(21vw, 36svh); letter-spacing: -.02em; }
   html.gl h1 { color: transparent; }
-  .catch { font-size: clamp(1.45rem, 3.6vw, 3rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.35; margin-top: clamp(20px, 5vh, 56px); word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
   .dock { display: flex; gap: 14px; margin-top: 34px; justify-content: center; flex-wrap: wrap; }
   .dock a { display: block; transition: transform .35s cubic-bezier(.3,1.8,.5,1); }
   .dock a:hover { transform: translateY(-10px) rotate(-6deg) scale(1.08); }
@@ -167,7 +166,6 @@
 <main id="top">
   <section class="scene s0">
     <div class="wordstage" data-stage><h1 data-ja="きくちゃ">kicucya</h1></div>
-    <p class="catch" data-ja="小さなアプリを、&lt;wbr&gt;じっくり淹れる。">Small apps, <wbr>slowly steeped.</p>
     <nav class="dock" aria-label="Apps">
       <a href="#kotori" aria-label="Kotori"><img src="assets/home/kotori.png" alt="" width="56" height="56"></a>
       <a href="#unroll" aria-label="unroll"><img src="assets/home/unroll.png" alt="" width="56" height="56"></a>
@@ -262,7 +260,7 @@
         el.setAttribute(pair[1], el.getAttribute(next === 'ja' ? pair[0] : keep));
       });
     });
-    document.title = next === 'ja' ? 'きくちゃ — 小さなアプリを、じっくり淹れる。' : 'kicucya — Small apps, slowly steeped.';
+    document.title = next === 'ja' ? 'きくちゃ' : 'kicucya';
   }
   /* 两种语言的文字高度不同，换完后各屏的位置会变；记住所在屏和屏内偏移再还原，页面才不会跟着跳 */
   function keepPlace(fn) {
