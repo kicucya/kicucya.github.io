@@ -132,12 +132,10 @@
     .wordstage { height: max(150px, 42vw); }
   }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-  /* 一页一页翻（26/12/24 Major）。每屏都装得下视口时强制逐屏停靠；有哪一屏比视口高（手机上常见）就改成就近停靠，
-     保证那一屏里的内容能自由滚到，不被吸附挡住。类名由脚本按实际高度切换。 */
-  html.snap { scroll-snap-type: y mandatory; }
-  html.snap .scene { scroll-snap-align: start; scroll-snap-stop: always; }
-  html.snap-soft { scroll-snap-type: y proximity; }
-  html.snap-soft .scene { scroll-snap-align: start; }
+  /* 一页一页翻（26/12/24 Major）。一律强制停靠在每屏的开头，页面不会停在两屏之间的过渡地带；
+     比视口高的屏（手机上常见）按规范可以在屏内自由滚，只是不能停在它和邻屏的交界上。 */
+  html { scroll-snap-type: y mandatory; }
+  .scene { scroll-snap-align: start; scroll-snap-stop: always; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .cue { display: none; }
@@ -309,30 +307,26 @@
     scenes.slice(1).forEach(function (s) { io.observe(s); });
   }
 
-  /* ---------- 逐屏翻页：按各屏实际高度选强制或就近停靠 ---------- */
-  function setSnap() {
-    var fits = scenes.every(function (sc) { return sc.offsetHeight <= innerHeight + 2; });
-    root.classList.toggle('snap', fits);
-    root.classList.toggle('snap-soft', !fits);
+  /* ---------- 逐屏翻页 ---------- */
+  /* 停靠交给 CSS。这里只补一件事：鼠标滚轮一格（或一次方向键）只有一百来像素，够不着下一屏，会被吸附弹回原处。
+     所以在一屏的上下边缘上再往外滚时，由脚本直接翻到邻屏；还在屏内（这一屏比视口高）就不拦，照常滚。
+     触屏滑动和拖滚动条全走浏览器原生吸附。 */
+  var pageBusy = false, pageWait = false, wheelLast = 0, wheelSum = 0, pageTimer = 0;
+  function sceneAt() {            /* 视口中线落在哪一屏 */
+    var mid = scrollY + innerHeight / 2, idx = 0;
+    scenes.forEach(function (sc, i) { if (sc.offsetTop <= mid) idx = i; });
+    return idx;
   }
-  setSnap();
-  addEventListener('resize', setSnap);
-  addEventListener('load', setSnap);
-  if ('ResizeObserver' in window) { var snapRO = new ResizeObserver(setSnap); scenes.forEach(function (sc) { snapRO.observe(sc); }); }
-
-  /* 鼠标滚轮一格只有一百来像素，够不着下一屏，会被吸附弹回原处。
-     所以逐屏模式下由脚本接管滚轮和方向键：一次手势翻一屏。触屏滑动、拖滚动条仍走浏览器原生吸附；
-     就近停靠模式（有屏比视口高）不接管，照常自由滚。 */
-  var pageBusy = false, pageWait = false, wheelLast = 0, wheelSum = 0;
-  function pageIndex() {
-    var best = 0, d = 1e9;
-    scenes.forEach(function (sc, i) { var dd = Math.abs(sc.offsetTop - scrollY); if (dd < d) { d = dd; best = i; } });
-    return best;
+  function topOf(i) { return scenes[i].offsetTop; }
+  function endOf(i) { return Math.max(topOf(i), topOf(i) + scenes[i].offsetHeight - innerHeight); }   /* 这一屏滚到底时的位置 */
+  /* 往 dir 方向再滚该去哪；还在屏内或已到头则返回 null，交给浏览器 */
+  function edgeTarget(dir) {
+    var i = sceneAt(), y = scrollY;
+    if (dir > 0) return y < endOf(i) - 2 || i === scenes.length - 1 ? null : topOf(i + 1);
+    return y > topOf(i) + 2 || i === 0 ? null : endOf(i - 1);
   }
-  var pageTimer = 0;
-  function pageTo(i) {
-    i = Math.max(0, Math.min(scenes.length - 1, i));
-    var from = scrollY, to = scenes[i].offsetTop;
+  function pageTo(to) {
+    var from = scrollY;
     if (Math.abs(to - from) < 2) return;
     function jump(y) { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
     if (reduce) { jump(to); return; }
@@ -350,27 +344,29 @@
     pageTimer = setTimeout(function () { if (pageBusy) { jump(to); root.style.scrollSnapType = ''; pageBusy = false; pageWait = true; } }, dur + 1500);
   }
   addEventListener('wheel', function (e) {
-    if (!root.classList.contains('snap') || e.ctrlKey || e.metaKey) return;   /* 捏合缩放不拦 */
+    if (e.ctrlKey || e.metaKey) return;                    /* 捏合缩放不拦 */
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    e.preventDefault();
     var now = performance.now(), gap = now - wheelLast; wheelLast = now;
-    if (pageBusy) return;
+    if (pageBusy) { e.preventDefault(); return; }
+    var to = edgeTarget(e.deltaY > 0 ? 1 : -1);
+    if (to === null) { wheelSum = 0; return; }
+    e.preventDefault();
     if (pageWait) { if (gap < 160) return; pageWait = false; }   /* 触控板的惯性尾巴算同一次手势 */
     if (gap > 220) wheelSum = 0;
     wheelSum += e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
     if (Math.abs(wheelSum) < 24) return;
-    var dir = wheelSum > 0 ? 1 : -1; wheelSum = 0;
-    pageTo(pageIndex() + dir);
+    wheelSum = 0;
+    pageTo(to);
   }, { passive: false });
   addEventListener('keydown', function (e) {
-    if (!root.classList.contains('snap') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     var tg = e.target, tag = tg && tg.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tg && tg.isContentEditable)) return;
-    var k = e.key, to = null, cur = pageIndex();
-    if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) to = cur + 1;
-    else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) to = cur - 1;
+    var k = e.key, to = null;
+    if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) to = edgeTarget(1);
+    else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) to = edgeTarget(-1);
     else if (k === 'Home') to = 0;
-    else if (k === 'End') to = scenes.length - 1;
+    else if (k === 'End') to = endOf(scenes.length - 1);
     if (to === null) return;
     if (k === ' ' && (tag === 'A' || tag === 'BUTTON')) return;   /* 空格留给按钮 */
     e.preventDefault();
@@ -428,10 +424,10 @@
 
     var PT_VS = COMMON + [
       '',
-      'attribute vec3 aA, aB; attribute vec4 aS;',
-      'uniform vec3 uRA, uRB;',           /* 中心 x, y, 缩放 */
+      'attribute vec3 aA, aB, aO; attribute vec4 aS;',   /* aO：切换语言前的旧字标 */
+      'uniform vec3 uRA, uRB, uRO;',      /* 中心 x, y, 缩放 */
       'uniform vec2 uPivA, uPivB, uMouse, uStir, uTrail; uniform float uHeat;',
-      'uniform float uP, uIntro, uBurst, uSize, uKindA, uKindB, uNeedle;',
+      'uniform float uP, uIntro, uLang, uFlip, uSize, uKindA, uKindB, uNeedle;',
       'uniform vec3 uClick;',             /* x, y, 经过秒数 */
       'varying float vIdx, vAlpha, vRound, vHeat;',
       'vec2 animate(vec3 a, float kind, vec2 piv){',
@@ -449,6 +445,15 @@
       'void main(){',
       '  float q = clamp(uP*1.55 - aS.x*0.55, 0.0, 1.0); q = q*q*(3.0-2.0*q);',
       '  vec2 A = uRA.xy + animate(aA,uKindA,uPivA)*uRA.z;',
+      /* 切换语言：每颗粒子从旧字标里自己的位置游到新字标里的位置，先后错开、路上带一点弧度，不炸开重来。
+         uFlip 用在过渡途中又切回去的时候：新旧对调、进度取反，错开顺序和弧线方向跟着翻转，位置才接得上。 */
+      '  float lm = 1.0;',
+      '  if (uLang < 1.0) {',
+      '    float lz = mix(aS.z, 1.0 - aS.z, uFlip);',
+      '    lm = clamp(uLang*1.5 - lz*0.5, 0.0, 1.0); lm = lm*lm*(3.0-2.0*lm);',
+      '    vec2 O = uRO.xy + aO.xy*uRO.z; vec2 dl = A - O;',
+      '    A = mix(O, A, lm) + vec2(-dl.y, dl.x) * sin(lm*3.14159) * 0.22 * (aS.x - 0.5) * (1.0 - 2.0*uFlip);',
+      '  }',
       '  vec2 B = uRB.xy + animate(aB,uKindB,uPivB)*uRB.z;',
       '  vec2 pos = mix(A, B, q);',
       '  float fly = sin(q*3.14159);',
@@ -460,9 +465,8 @@
       '  float va = aS.x*6.2832 + (1.0-it)*4.0;',
       '  vec2 from = uView*0.5 + vec2(cos(va), sin(va))*max(uView.x,uView.y)*(0.25+aS.z*0.6);',
       '  pos = mix(from, pos, it);',
-      '  pos += vec2(cos(aS.y*6.2832), sin(aS.y*6.2832))*uBurst*uBurst*(60.0+360.0*aS.z);',
       '  float size = uSize*(0.6+aS.z*0.9);',
-      '  vAlpha = 1.0; vRound = 0.0; vIdx = mix(aA.z, aB.z, step(0.5, q));',
+      '  vAlpha = 1.0; vRound = 0.0; vIdx = mix(mix(aO.z, aA.z, step(0.5, lm)), aB.z, step(0.5, q));',
       /* 少数粒子脱离形状往上冒泡，让静止时的画面也在流动 */
       '  if (aS.w > 0.997) {',
       '    float h = uView.y + 80.0;',
@@ -665,18 +669,25 @@
       click.x = e.clientX; click.y = e.clientY; click.t = performance.now() / 1000;
     }, { passive: true });
 
-    var burstAt = -100;
+    /* 切换语言：旧字标的粒子缓冲留到过渡结束，着色器在新旧之间插值 */
+    var LANG_DUR = 1.15, langFrom = null, langAt = -100, langFlip = 0;
+    function langProgress(t) { return langFrom ? Math.min(1, (t - langAt) / LANG_DUR) : 1; }
     onLang = function () {
-      var s = build(0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, shapes[0].buf);
-      gl.bufferData(gl.ARRAY_BUFFER, s.data, gl.STATIC_DRAW);
-      s.buf = shapes[0].buf; shapes[0] = s;
-      burstAt = performance.now() / 1000;
+      var now = performance.now() / 1000, k = langProgress(now);
+      if (langFrom && k < 1) {
+        /* 过渡途中又切回去：新旧对调，进度取反，从粒子当前的位置原路折返 */
+        var back = langFrom; langFrom = shapes[0]; shapes[0] = back;
+        langAt = now - (1 - k) * LANG_DUR; langFlip = 1 - langFlip;
+      } else {
+        if (langFrom) gl.deleteBuffer(langFrom.buf);
+        var s = build(0); s.buf = buffer(s.data);
+        langFrom = shapes[0]; shapes[0] = s; langAt = now; langFlip = 0;
+      }
       paintHeader();
     };
 
-    function place(i) {
-      var r = stages[i].getBoundingClientRect(), s = shapes[i];
+    function place(i, shape) {
+      var r = stages[i].getBoundingClientRect(), s = shape || shapes[i];
       var scale = Math.min(r.width * 0.98, r.height * 0.98 / s.hr);
       return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: scale, hr: s.hr, fill: s.fill };
     }
@@ -688,8 +699,8 @@
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0);
     }
-    var aQuad = bg.a('p'), aA = pt.a('aA'), aB = pt.a('aB'), aS = pt.a('aS');
-    function disableAll() { for (var i = 0; i < 4; i++) gl.disableVertexAttribArray(i); }
+    var aQuad = bg.a('p'), aA = pt.a('aA'), aB = pt.a('aB'), aS = pt.a('aS'), aO = pt.a('aO');
+    function disableAll() { for (var i = 0; i < 8; i++) gl.disableVertexAttribArray(i); }
 
     var born = 0, lastY = scrollY, slosh = 0, lost = false, drew = false;
     var ptr = { x: -9999, y: -9999, tx: -9999, ty: -9999, vx: 0, vy: 0, heat: 0, on: false };
@@ -761,8 +772,14 @@
       gl.uniform1f(pt.u('uNeedle'), needle);
       gl.uniform1f(pt.u('uP'), p);
       gl.uniform1f(pt.u('uIntro'), Math.min(1, (t - born) / 2.2));
-      gl.uniform1f(pt.u('uBurst'), Math.max(0, 1 - (t - burstAt) / 1.1));
-      gl.uniform1f(pt.u('uSize'), dotSize(ra) * (1 - p) + dotSize(rb) * p);
+      /* 只有第一屏的字标会随语言变；过渡结束后释放旧缓冲 */
+      var lk = langProgress(t), old = from === 0 && langFrom && lk < 1 ? langFrom : null;
+      if (langFrom && lk >= 1) { gl.deleteBuffer(langFrom.buf); langFrom = null; }
+      var ro = old ? place(0, old) : ra, sizeA = old ? dotSize(ro) * (1 - lk) + dotSize(ra) * lk : dotSize(ra);
+      gl.uniform1f(pt.u('uLang'), old ? lk : 1);
+      gl.uniform1f(pt.u('uFlip'), langFlip);
+      gl.uniform3f(pt.u('uRO'), ro.x, ro.y, ro.s);
+      gl.uniform1f(pt.u('uSize'), sizeA * (1 - p) + dotSize(rb) * p);
       var dtc = Math.min(0.05, Math.max(0.001, rawDt)), pOn = mouse.x > -999;
       if (pOn) {
         if (!ptr.on) { ptr.x = ptr.tx = mouse.x; ptr.y = ptr.ty = mouse.y; ptr.vx = ptr.vy = 0; }
@@ -782,7 +799,7 @@
       gl.uniform2f(pt.u('uStir'), ptr.vx, ptr.vy);
       gl.uniform1f(pt.u('uHeat'), ptr.heat);
       gl.uniform3f(pt.u('uClick'), click.x, click.y, Math.min(20, t - click.t));
-      disableAll(); attr(aA, a.buf, 3); attr(aB, b.buf, 3); attr(aS, seedBuf, 4);
+      disableAll(); attr(aA, a.buf, 3); attr(aB, b.buf, 3); attr(aS, seedBuf, 4); attr(aO, (old || a).buf, 3);
       gl.drawArrays(gl.POINTS, 0, N);
 
       /* 首帧画出来之后才切到 GL 版；rAF 暂停时页面一直保持静态版，恢复后自动接上 */
