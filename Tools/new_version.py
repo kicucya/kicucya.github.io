@@ -3,6 +3,7 @@
 
 python3 Tools/new_version.py 1.3.4 --ticket T-1420 [--publish]
 Edits happen in .worktrees/app-<version> and end in one commit on branch app-<version>.
+A failed run removes that worktree again, so it can simply be repeated.
 --publish also merges it into main, pushes, and waits until the support pages are online.
 The default website version never changes here. An existing version is left as it is.
 """
@@ -44,8 +45,6 @@ def create(root, version, ticket, source_commit):
     """Copy the working version's pages and register the copy as a preview."""
     data = registry(root)
     base = data['working']
-    if number(version) <= max(number(v['version']) for v in data['versions']):
-        raise SystemExit(f'{version} is not newer than every registered version')
     target = root / VERSIONS / f'v{version}'
     shutil.copytree(root / VERSIONS / f'v{base}', target, ignore=shutil.ignore_patterns('.DS_Store'))
     # Release notes wait for the approved App Store text, so their evidence does not carry over.
@@ -99,23 +98,35 @@ def main():
     if run('git', 'branch', '--show-current', cwd=main_root) != 'main' or run('git', 'status', '--porcelain', '-uno', cwd=main_root):
         raise SystemExit(f'{main_root} must be a clean checkout of main')
     run('git', 'merge-base', '--is-ancestor', 'origin/main', 'main', cwd=main_root)
-    if args.version in [v['version'] for v in registry(main_root)['versions']]:
-        print(f'{args.version} already exists.')
+    versions = [v['version'] for v in registry(main_root)['versions']]
+    created = subprocess.run(['git', 'rev-parse', '-q', '--verify', f'refs/heads/{branch}'], cwd=main_root,
+                             stdout=subprocess.DEVNULL).returncode == 0
+    if args.version in versions:
+        print(f'{args.version} already exists on main.')
+    elif created:
+        print(f'{args.version} already exists on branch {branch}.')
+    elif number(args.version) <= max(map(number, versions)):
+        raise SystemExit(f'{args.version} is not newer than every registered version')
     else:
         work = main_root / '.worktrees' / branch
-        run('git', 'worktree', 'add', '-q', '-b', branch, str(work), 'main', cwd=main_root)
-        base = create(work, args.version, args.ticket, run('git', 'rev-parse', '--short', 'HEAD', cwd=work))
-        for check in CHECKS:
-            print(run(sys.executable, *check, cwd=work))
-        run('git', 'add', VERSIONS, 'kotori', cwd=work)
-        run('git', 'commit', '-q', '-m', f'Create Kotori {args.version} preview website for TestFlight support links ({args.ticket})',
-            cwd=work)
+        run('git', 'worktree', 'add', '-q', '--detach', str(work), 'main', cwd=main_root)
+        try:
+            base = create(work, args.version, args.ticket, run('git', 'rev-parse', '--short', 'HEAD', cwd=work))
+            for check in CHECKS:
+                print(run(sys.executable, *check, cwd=work))
+            run('git', 'add', VERSIONS, 'kotori', cwd=work)
+            run('git', 'commit', '-q', '-m',
+                f'Create Kotori {args.version} preview website for TestFlight support links ({args.ticket})', cwd=work)
+            run('git', 'switch', '-q', '-c', branch, cwd=work)
+        except BaseException:
+            run('git', 'worktree', 'remove', '--force', str(work), cwd=main_root)
+            raise
         print(f'Created {args.version} from {base}: {run("git", "log", "-1", "--format=%h %s", cwd=work)}')
-        if args.publish:
-            run('git', 'merge', '--ff-only', branch, cwd=main_root)
     if not args.publish:
         print('Not published.')
         return
+    if args.version not in versions:
+        run('git', 'merge', '--ff-only', branch, cwd=main_root)
     run('git', 'push', 'origin', 'main', cwd=main_root)
     for _ in range(36):
         if online(args.version):
