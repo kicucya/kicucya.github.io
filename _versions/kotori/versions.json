@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "latest": "1.3.2",
+  "latest": "1.3.3",
   "working": "1.3.3",
   "versions": [
     {
@@ -188,11 +188,11 @@
     },
     {
       "version": "1.3.3",
-      "display_name": "1.3.3 (Preview)",
-      "status": "preview",
+      "status": "released",
       "source": "v1.3.3",
       "source_commit": "87756ac",
-      "provenance": "Created from the 1.3.2 website for App 1.3.3 so the versioned support pages exist before TestFlight (T-1420). Fix-only version: layout, copy, screenshots and guide videos are reused from 1.3.2 with their original capture provenance. The 1.3.2 NEW badge is removed. Release notes use the 1.3.3 App Store What's New (App repo docs/release/store-copy.md; Japanese approved by the user on 2026-12-25, T-1420). Publishing this version does not change the default website version.",
+      "app_source_commit": "b339fe7a668aa0e233f7c8a0be377616f11690f0",
+      "provenance": "Created from the 1.3.2 website for App 1.3.3 so the versioned support pages exist before TestFlight (T-1420). Fix-only version: layout, copy, screenshots and guide videos are reused from 1.3.2 with their original capture provenance. The 1.3.2 NEW badge is removed. Release notes use the 1.3.3 App Store What's New (App repo docs/release/store-copy.md; Japanese approved by the user on 2026-12-25, T-1420). The Japanese App Store lists version 1.3.3 as released on 2026-12-26 at 08:09:24 UTC (build 1817). The default website now serves 1.3.3.",
       "release_notes": {
         "ja": [
           "特定の状況で、アプリが突然終了することがある不具合を直しました。",
