@@ -192,7 +192,21 @@
       "status": "preview",
       "source": "v1.3.3",
       "source_commit": "87756ac",
-      "provenance": "Created from the 1.3.2 website for App 1.3.3 so the versioned support pages exist before TestFlight (T-1420). Fix-only version: layout, copy, screenshots and guide videos are reused from 1.3.2 with their original capture provenance. The 1.3.2 NEW badge is removed. Release notes wait for the approved 1.3.3 What's New. Publishing this version does not change the default website version."
+      "provenance": "Created from the 1.3.2 website for App 1.3.3 so the versioned support pages exist before TestFlight (T-1420). Fix-only version: layout, copy, screenshots and guide videos are reused from 1.3.2 with their original capture provenance. The 1.3.2 NEW badge is removed. Release notes use the 1.3.3 App Store What's New (App repo docs/release/store-copy.md; Japanese approved by the user on 2026-12-25, T-1420). Publishing this version does not change the default website version.",
+      "release_notes": {
+        "ja": [
+          "特定の状況で、アプリが突然終了することがある不具合を直しました。",
+          "カードの利用通知を貼り付けて記録すると、お店の名前だけが内容に入るようになりました。"
+        ],
+        "en": [
+          "Fixed an issue where the app could close unexpectedly in certain situations.",
+          "When you paste a notification from a Japanese credit card to record it, only the store name now goes into the content."
+        ],
+        "zh-hant": [
+          "修正了在某些情況下 App 會突然關閉的問題。",
+          "貼上日本信用卡的消費通知來記錄時，內容現在只會留下店名。"
+        ]
+      }
     }
   ]
 }

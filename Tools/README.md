@@ -377,5 +377,5 @@ App 的 T-1129 随 1.3.2 上：日历点没有收支的日子，打开日期已�
 TestFlight 打包脚本要求 `/kotori/v1.3.3/support-ja.html` 与 `support.html` 可直接访问（T-1420）。基于官网 `87756ac` 的 1.3.2 完整站点建立 9 页。
 
 - 1.3.3 只有修复，不新增介绍、教程或录制；截图与视频沿用 1.3.2 的来源。1.3.2 的 `NEW` 标记相对上一已发布版本不再成立，已去掉。
-- 更新说明等 1.3.3 的 App Store 更新说明定稿后再填。
+- 更新说明取自 1.3.3 的 App Store 更新说明（日语稿 26/12/25 少佐认可），依据见 `_versions/kotori/v1.3.3/release-notes-evidence.json`。
 - `working` 改为 1.3.3，`status` 为 `preview`，版本名标 `1.3.3 (Preview)`；`latest` 保持 1.3.2。本条不表示 App 1.3.3 已上线。
